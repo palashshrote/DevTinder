@@ -1,4 +1,6 @@
 import mongoose from "mongoose";
+import validator from 'validator';
+
 const {Schema} = mongoose;
 
 const userSchema = new Schema({
@@ -18,6 +20,11 @@ const userSchema = new Schema({
         unique: true,
         lowercase: true,
         trim: true,
+        validate(value) {
+            if(!validator.isEmail(value)) {
+                throw new Error('Invalid email');
+            }
+        },
         required: true
     },
     password: {
@@ -25,6 +32,11 @@ const userSchema = new Schema({
         trim: true,
         minLength: 4,
         maxLength: 15,
+        validate(value) {
+            if(!validator.isStrongPassword(value)) {
+                throw new Error('Weak password');
+            }
+        },
         required: true
     },
     
@@ -36,6 +48,11 @@ const userSchema = new Schema({
     },
     photoUrl: {
         type: String,
+        validate(value) {
+            if(!validator.isURL(value)) {
+                throw new Error('Invalid photo  URL');
+            }
+        },
         default: function() {
             if(this.gender === 'male') return 'https://img.magnific.com/free-vector/isolated-young-handsome-man-different-poses-white-background-illustration_632498-859.jpg?semt=ais_hybrid&w=740&q=80'; 
             else if(this.gender === 'female') return 'https://i.pinimg.com/736x/dc/5e/e3/dc5ee37c397800f27eca1b1529169a3c.jpg';
