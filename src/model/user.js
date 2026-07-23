@@ -13,6 +13,7 @@ const userSchema = new Schema({
     lastName: {
         type: String,
         maxLength: 10,
+        required: true,
         trim : true
     },
     emailId: {
@@ -31,7 +32,6 @@ const userSchema = new Schema({
         type: String,
         trim: true,
         minLength: 4,
-        maxLength: 15,
         validate(value) {
             if(!validator.isStrongPassword(value)) {
                 throw new Error('Weak password');
@@ -44,6 +44,7 @@ const userSchema = new Schema({
     skills: [String], 
     age: {
         type: Number,
+        required: true,
         min: 18 
     },
     photoUrl: {
@@ -61,6 +62,7 @@ const userSchema = new Schema({
     }, 
     gender: {
         type: String,
+        required: true,
         validate: {
             validator: function(value) {
                 const allowedGenders = ['male', 'female', 'others'];
