@@ -1,0 +1,62 @@
+import mongoose from "mongoose";
+const {Schema} = mongoose;
+
+const userSchema = new Schema({
+    firstName: {
+        type: String,
+        maxLength: 10,
+        trim: true,
+        required: true
+    },
+    lastName: {
+        type: String,
+        maxLength: 10,
+        trim : true
+    },
+    emailId: {
+        type: String,
+        unique: true,
+        lowercase: true,
+        trim: true,
+        required: true
+    },
+    password: {
+        type: String,
+        trim: true,
+        minLength: 4,
+        maxLength: 15,
+        required: true
+    },
+    
+    about: String,
+    skills: [String], 
+    age: {
+        type: Number,
+        min: 18 
+    },
+    photoUrl: {
+        type: String,
+        default: function() {
+            if(this.gender === 'male') return 'https://img.magnific.com/free-vector/isolated-young-handsome-man-different-poses-white-background-illustration_632498-859.jpg?semt=ais_hybrid&w=740&q=80'; 
+            else if(this.gender === 'female') return 'https://i.pinimg.com/736x/dc/5e/e3/dc5ee37c397800f27eca1b1529169a3c.jpg';
+            else return 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQj-kCPcFt2vz6lPwLImwyChI_07tit9tBiAWa1MLqgq6lCoB4VjvWU86GM&s=10';
+        }
+    }, 
+    gender: {
+        type: String,
+        validate: {
+            validator: function(value) {
+                const allowedGenders = ['male', 'female', 'others'];
+                return allowedGenders.includes(value.toLowerCase());
+            },
+            message: props => `${props.value} is not a valid gender. Please use male, female, others`
+        }
+    }
+    
+},{
+        timestamps: true
+    },);
+
+const userModel = mongoose.model("User", userSchema);
+
+export default userModel;
