@@ -3,6 +3,7 @@ import connectDB from "./config/database.js";
 import userModel from "./model/user.js";
 import { validateSignUpData, validateLoginData } from "./utils/validation.js";
 import bcrypt from "bcrypt";
+import {userAuth} from "./middleware/auth.js";
 import cookieParser from "cookie-parser";
 import jsonwebtoken from "jsonwebtoken";
 import dotenv from "dotenv";
@@ -52,11 +53,12 @@ app.post("/login", async (req, res)=> {
       throw new Error("User doesn't exists");
     }
     //match the password
-    const match = await bcrypt.compare(password, user.password);
+    const match = await user.verifyPassword(password);
     if(!match) {
       throw new Error("Incorrect password");
     } else {
-      const token = await jsonwebtoken.sign({_id:user._id}, process.env.TOKEN_SECRET);
+      const token = await user.getJWT();
+      
       res.cookie("token", token);
       res.send("User logged in successfully");
     }
@@ -67,20 +69,25 @@ app.post("/login", async (req, res)=> {
   }
 });
 //profile
-app.get("/profile", async(req, res) => {
+app.get("/profile", userAuth, async(req, res) => {
   try {
-    const cookies = req.cookies;
-    const token = cookies.token;
-    if(!token) {
-      throw new Error("User not authenticated, invalid token");
-    }
-    const isValidToken = await jsonwebtoken.verify(token, process.env.TOKEN_SECRET);
-    const {_id} = isValidToken;
-    const user = await userModel.findById(_id);
+    const {user} = req;
     if(!user) {
       throw new Error("User not found");
     }
     res.send(user);
+  } catch (err) {
+    res.status(400).send("Error: ", err.message);
+  }
+});
+
+app.post("/sendConnectionRequest", userAuth, async (req, res)=> {
+  try {
+    const {user} = req;
+    if(!user) {
+      throw new Error("User not found");
+    }
+    return res.send(user.firstName + " send a request");
   } catch (err) {
     res.status(400).send("Error: ", err.message);
   }
