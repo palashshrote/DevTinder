@@ -2,6 +2,7 @@ import express from "express";
 import { userAuth, verifyUser } from "../middleware/auth.js";
 import bcrypt from "bcrypt";
 import validator from "validator";
+import { validateUpdateProfileData } from "../utils/validation.js";
 
 export const profileRouter = express.Router();
 
@@ -42,30 +43,8 @@ profileRouter.patch(
 
 //edit profile
 profileRouter.patch("/profile/edit", userAuth, async (req, res) => {
-  const ALLOWED_UPDATES = [
-    "firstName",
-    "lastName",
-    "about",
-    "skills",
-    "photoUrl",
-  ];
-  const safeUpdateData = {};
-  const rejectedFields = [];
-
-  Object.keys(req.body).forEach((key) => {
-    if (ALLOWED_UPDATES.includes(key)) {
-      safeUpdateData[key] = req.body[key];
-    } else {
-      rejectedFields.push(key);
-    }
-  });
-
-  if (Object.keys(safeUpdateData).length === 0) {
-    return res.status(400).json({
-      message: "The fields you want to update are not allowed",
-    });
-  }
-  const { user } = req;
+  validateUpdateProfileData(req);
+  const { user, safeUpdateData, rejectedFields } = req;
   if (!user) {
     return res.status(404).json({ message: "User not found" });
   }
@@ -87,8 +66,6 @@ profileRouter.patch("/profile/edit", userAuth, async (req, res) => {
   Object.keys(safeUpdateData).forEach((key) => {
     user[key] = safeUpdateData[key];
   });
-  //   console.log(user);
-  //   res.send("Tesing");
 
   try {
     const result = await user.save();

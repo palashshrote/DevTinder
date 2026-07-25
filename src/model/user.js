@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import validator from "validator";
 import jsonwebtoken from "jsonwebtoken";
 import bcrypt from "bcrypt";
 const { Schema } = mongoose;
