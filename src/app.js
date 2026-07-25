@@ -116,10 +116,12 @@ app.patch("/users/:id", async (req, res) => {
     });
   }
   const updateQuery = {};
+  //concating skills
   if (safeUpdateData.skills) {
     updateQuery.$addToSet = { skills: { $each: safeUpdateData.skills } };
     delete safeUpdateData.skills;
   }
+  //setting other fields
   if (Object.keys(safeUpdateData).length > 0) {
     updateQuery.$set = safeUpdateData;
   }

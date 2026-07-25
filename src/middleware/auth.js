@@ -26,3 +26,17 @@ export const userAuth = async (req, res, next) => {
   }
 };
   
+export const verifyUser = async(req, res, next) => {
+  try {
+    const currentEnteredPassword = req.body.password;
+    //match the password
+    const match = await req.user.verifyPassword(currentEnteredPassword);
+    if(!match) {
+      throw new Error("Old password didn't matched");
+    } 
+    next();
+
+  } catch (err) {
+    res.status(401).send(err.message);
+  }
+}

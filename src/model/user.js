@@ -34,14 +34,8 @@ const userSchema = new Schema(
       type: String,
       trim: true,
       minLength: 4,
-      validate(value) {
-        if (!validator.isStrongPassword(value)) {
-          throw new Error("Weak password");
-        }
-      },
       required: true,
     },
-
     about: String,
     skills: [String],
     age: {

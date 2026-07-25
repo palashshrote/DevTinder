@@ -31,6 +31,12 @@ authRouter.post("/signup", async (req, res) => {
   }
 });
 
+//user logout
+authRouter.get("/logout", async(req, res) => {
+    res.clearCookie("token");
+    res.send("User logged out successfully");
+});
+
 //user login 
 authRouter.post("/login", async (req, res)=> {
   try {
