@@ -1,12 +1,15 @@
 import express from "express";
 import connectDB from "./config/database.js";
 import userModel from "./model/user.js";
-import { validateSignUpData, validateLoginData } from "./utils/validation.js";
-import bcrypt from "bcrypt";
 import {userAuth} from "./middleware/auth.js";
 import cookieParser from "cookie-parser";
 import jsonwebtoken from "jsonwebtoken";
 import dotenv from "dotenv";
+import {authRouter} from "./routes/authRouter.js";
+import {profileRouter} from "./routes/profileRouter.js";
+import {requestRouter} from "./routes/requestRouter.js";
+
+
 dotenv.config();
 
 const port = 3000;
@@ -16,82 +19,12 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cookieParser());
 
-//signup creating user
-app.post("/signup", async (req, res) => {
-  try {
-    validateSignUpData(req);
-    const { firstName, lastName, emailId, password, age, gender } = req.body;
 
-    const hashedPassword = await bcrypt.hash(password, 5);
-    const newUser = new userModel({
-      firstName,
-      lastName,
-      emailId,
-      password: hashedPassword,
-      age,
-      gender,
-    });
-    // const newUser = new userModel(req.body);
-    await newUser.save();
-    res.send("User added successfully");
-  } catch (err) {
-    res.status(400).json({
-      error: err.message,
-      message: "Error creating user",
-    });
-  }
-});
-//user login 
-app.post("/login", async (req, res)=> {
-  try {
-    validateLoginData(req);
-    const {emailId, password} = req.body;
+app.use("/", authRouter);
+app.use("/", profileRouter);
+app.use("/", requestRouter);
 
-    //find user having emailId
-    const user = await userModel.findOne({emailId: emailId});
-    if(!user) {
-      throw new Error("User doesn't exists");
-    }
-    //match the password
-    const match = await user.verifyPassword(password);
-    if(!match) {
-      throw new Error("Incorrect password");
-    } else {
-      const token = await user.getJWT();
-      
-      res.cookie("token", token);
-      res.send("User logged in successfully");
-    }
-  } catch (err) {
-    res.status(400).json({
-      message: err.message
-    });
-  }
-});
-//profile
-app.get("/profile", userAuth, async(req, res) => {
-  try {
-    const {user} = req;
-    if(!user) {
-      throw new Error("User not found");
-    }
-    res.send(user);
-  } catch (err) {
-    res.status(400).send("Error: ", err.message);
-  }
-});
 
-app.post("/sendConnectionRequest", userAuth, async (req, res)=> {
-  try {
-    const {user} = req;
-    if(!user) {
-      throw new Error("User not found");
-    }
-    return res.send(user.firstName + " send a request");
-  } catch (err) {
-    res.status(400).send("Error: ", err.message);
-  }
-});
 //findone
 app.post("/users", async (req, res) => {
   try {
