@@ -64,3 +64,13 @@ authRouter.post("/login", async (req, res)=> {
     });
   }
 });
+
+//forgot password
+authRouter.post("/forgotPassword", async (req, res)=> {
+  try {
+    //send email for reset password
+    
+  } catch (err) {
+
+  }
+});
